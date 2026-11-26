@@ -1,101 +1,140 @@
-# Studocu + Scribd Helper
+&lt;div align=&quot;center&quot;&gt;
 
-Extension Chrome giúp xuất tài liệu **Studocu** và **Scribd** ra PDF, dùng chính chức năng in gốc của trình duyệt.
+# 📄 Studocu + Scribd Helper
 
-> **v2.1.0**: thêm hỗ trợ Scribd, giao diện popup mới và sửa lỗi mất kết nối sau khi xóa cookie. Từ v2.0.0 dự án đã chuyển sang cách in native thay cho cách cũ (unblur + export). Bản cũ vẫn còn ở tag `v1-old`.
+**Phạm Đức Hiếu イケメン**
 
-## Tính năng
 
-- **In PDF (Studocu & Scribd)**: tự cuộn qua toàn bộ tài liệu để tải hết các trang, sau đó chỉ giữ lại phần nội dung tài liệu và mở hộp thoại in của trình duyệt.
-- **Chỉnh tốc độ cuộn**: 4 mức (Chậm / Vừa / Nhanh / Rất nhanh), được nhớ cho lần sau. Mạng yếu thì chọn chậm để không sót trang.
-- **Khôi phục trang**: trả lại giao diện như ban đầu sau khi in.
-- **Xóa cookie & tải lại** (chỉ Studocu): xóa cookie của Studocu rồi reload tab, dùng khi trang bị giới hạn hoặc lỗi hiển thị. Popup tự kết nối lại sau khi trang tải xong, không cần đóng mở lại.
 
-## Cài đặt
 
-1. Vào mục [Releases](../../releases) tải file `.zip` mới nhất, hoặc bấm **Code → Download ZIP**.
-2. Giải nén ra một thư mục.
-3. Mở `chrome://extensions` trên Chrome / Edge / Brave...
-4. Bật **Developer mode** (góc trên bên phải).
-5. Bấm **Load unpacked** và chọn thư mục vừa giải nén (thư mục chứa `manifest.json`).
 
-Yêu cầu: Chrome 119 trở lên.
 
-## Cách dùng
 
-1. Mở tài liệu cần lưu trên `studocu.com`, `studocu.vn` hoặc `scribd.com`.
-2. Bấm biểu tượng extension để mở popup. Dòng dưới tiêu đề sẽ cho biết đang nhận diện Studocu hay Scribd.
-3. Chọn tốc độ cuộn.
-4. Bấm **In PDF** và chờ extension nạp hết các trang.
-5. Khi hộp thoại in hiện ra, chọn **Save as PDF** (Lưu dưới dạng PDF), để **Margins: None** rồi lưu.
-6. Bấm **Khôi phục trang** nếu muốn quay lại giao diện bình thường.
+> Chrome Extension (Manifest V3) to export **Studocu** and **Scribd** documents to clean, selectable PDFs using the browser's native print engine — zero external servers, zero watermarks.
 
-Lưu ý riêng cho từng trang:
+&lt;/div&gt;
 
-- **Studocu**: nếu trang bị lỗi hoặc không tải được nội dung, thử bấm **Xóa cookie Studocu & tải lại** rồi làm lại từ bước 3.
-- **Scribd**: hãy mở hẳn tài liệu (thấy các trang) trước khi mở popup. Nếu popup báo chưa tìm thấy trang tài liệu, cuộn nhẹ trang một chút rồi mở lại popup.
+---
 
-## Cách hoạt động
+## 📌 Overview
 
-**Studocu**
-- Cuộn từng đoạn để Studocu tải đủ các trang tài liệu (`.page-content`).
-- Đo kích thước từng trang, ẩn mọi phần tử không liên quan (quảng cáo, thanh menu...) và gỡ các giới hạn CSS để mỗi trang in đúng một tờ.
+| Field | Details |
+| :--- | :--- |
+| **Extension** | **Phạm Đức Hiếu — Studocu + Scribd Helper** `v2.1.0` |
+| **Platform** | Chromium-based browsers (Chrome `>= 119`, Edge, Brave) · Manifest V3 |
+| **Supported Sites** | `*.studocu.com` · `*.studocu.vn` · `*.scribd.com` |
+| **Core Engine** | Native Browser Print (`window.print()`) + Dynamic `@page` size matching |
+| **UI & Styling** | Custom dark-teal popup (`popup.html` / `popup.css`) with SVG mascot & 4-step scroll speed control |
+| **Privacy** | 100% local execution — no analytics, no telemetry, no remote uploads |
 
-**Scribd**
-- Tìm viewer chứa các trang (`.outer_page`), kể cả khi nằm trong iframe, rồi cuộn để nạp đủ trang.
-- Đo kích thước từng trang và tạo khổ giấy `@page` tương ứng, nên tài liệu có nhiều khổ khác nhau vẫn in đúng. Trang tự được khôi phục sau khi đóng hộp thoại in.
+---
 
-Cả hai đều gọi chức năng in gốc của trình duyệt nên chữ trong PDF vẫn chọn/copy được, không bị biến thành ảnh.
+## ✨ Key Features
 
-## Quyền extension sử dụng
+- **Native Selectable PDF Export:** Uses Chrome's built-in print pipeline so text remains selectable and searchable (`Ctrl+F`) instead of flattening pages into blurry screenshots.
+- **Auto-Scroll & Lazy Hydration:**
+  - **Studocu (`native-print.js`):** Incrementally scrolls through all `.page-content` nodes, forces lazy images (`loading="lazy"`) to eager-load, strips ads/menus, and measures exact page dimensions.
+  - **Scribd (`content.js`):** Locates `.outer_page_container` (even inside nested iframes), hydrates `.outer_page` elements, and generates per-page `@page` rules so mixed-size documents print without clipping or blank pages.
+- **4-Level Scroll Speed Control:** Choose between **Chậm (Slow)**, **Vừa (Medium)**, **Nhanh (Fast)**, and **Rất nhanh (Very Fast)** — persisted in `localStorage` for slower connections.
+- **One-Click Page Restore:** Restores the original webpage DOM, scroll position, and styles immediately after printing or via the **Khôi phục trang** button.
+- **Studocu Cookie Cleaner (`background.js`):** Clears `studocu` cookies and reloads the active tab with automatic popup reconnection — no need to close and reopen the popup.
 
-| Quyền | Dùng để |
-|---|---|
-| `activeTab`, `scripting` | Chèn CSS/JS xử lý trang vào tab đang mở |
-| `cookies` | Xóa cookie của Studocu |
-| `storage` | Lưu cài đặt |
-| `webNavigation` | Liệt kê các frame của tab để tìm viewer Scribd |
-| `*.studocu.com`, `*.studocu.vn`, `*.scribd.com` | Chỉ hoạt động trên các tên miền này |
+---
 
-Extension không thu thập hay gửi dữ liệu đi đâu cả, mọi thứ chạy ngay trên máy bạn.
+## 🏗️ Project Structure
 
-## Cấu trúc dự án
-
-```
-├── manifest.json     # Cấu hình extension (Manifest V3)
-├── background.js     # Service worker, xử lý xóa cookie
-├── popup.html/css/js # Giao diện popup và điều khiển
-├── native-print.js   # Studocu: cuộn, đo trang, chuẩn bị in
-├── native-print.css  # Studocu: style áp dụng khi in
-└── content.js        # Scribd: nạp trang, đo khổ giấy, chuẩn bị in
+```text
+studocu_downloader/
+├── manifest.json       # Chrome Extension Manifest V3 configuration & host permissions
+├── background.js       # Service worker handling Studocu cookie cleanup
+├── popup.html          # Extension popup UI ("Phạm Đức Hiếu イケメン")
+├── popup.css           # Dark-teal theme, range slider, animations & credit footer
+├── popup.js            # Popup controller, site detection, speed persistence & frame messaging
+├── native-print.js     # Studocu auto-scroll, image hydration, page measurement & print trigger
+├── native-print.css    # Studocu print-isolation stylesheet (@media print)
+├── content.js          # Scribd iframe/viewer detection, hydration & multi-size @page layout
+├── pdf-lib.min.js      # Bundled pdf-lib utility library
+└── README.md           # Project documentation
 ```
 
-## Lưu ý
+---
 
-- Dự án chỉ phục vụ mục đích học tập và dùng cá nhân. Hãy tôn trọng bản quyền của tác giả tài liệu và điều khoản của Studocu, Scribd.
-- Các trang có thể đổi giao diện bất cứ lúc nào làm extension ngừng hoạt động. Nếu gặp lỗi, mở [Issue](../../issues) kèm link tài liệu (nếu được) và mô tả lỗi.
+## 🚀 Installation & Usage
 
-## Changelog
+### Installation (Load Unpacked)
 
-### 2.1.0
-- Thêm hỗ trợ Scribd (nhận diện viewer, nạp trang, in đúng khổ từng trang).
-- Giao diện popup mới.
-- Sửa lỗi `Could not establish connection. Receiving end does not exist` khi bấm In PDF ngay sau khi xóa cookie: popup nay chờ trang tải lại xong và tự kết nối lại, đồng thời tự inject lại script nếu mất kết nối.
+1. Clone this repository or download the latest `.zip` from [Releases](https://www.google.com/search?q=https://github.com/phamduchieu3112/studocu_downloader/releases):
+   ```bash
+   git clone https://github.com/phamduchieu3112/studocu_downloader.git
+   ```
+2. Open `chrome://extensions` in Chrome / Edge / Brave.
+3. Enable **Developer mode** (top-right corner).
+4. Click **Load unpacked** and select the `studocu_downloader` folder (containing `manifest.json`).
 
-### 2.0.0
-- Viết lại toàn bộ: chuyển sang in native thay cho cách cũ.
-- Thêm chỉnh tốc độ cuộn, nút khôi phục trang, nút xóa cookie.
-- Chuyển hoàn toàn sang Manifest V3.
+### How to Use
 
-### 1.x
-- Bản cũ, xem tag `v1-old`.
+1. Open any document on `studocu.com`, `studocu.vn`, or `scribd.com`.
+2. Click the extension icon to open the popup (the header automatically detects **Studocu → PDF** or **Scribd → PDF**).
+3. Adjust the **Tốc độ cuộn** slider if your network is slow.
+4. Click **♪ In PDF ♪** and wait for all pages to hydrate.
+5. In the browser Print dialog, set:
+   - **Destination:** `Save as PDF`
+   - **Margins:** `None`
+6. Click **Save**, then use **↺ Khôi phục trang** if you want to restore the webpage UI.
+
+> **Tips:**
+> - **Studocu:** If a document fails to load or hits a preview limit, click **Xóa cookie Studocu & tải lại** and run **In PDF** again.
+> - **Scribd:** Scroll slightly through the document before opening the popup if the viewer hasn't initialized yet.
+
+---
+
+## ⚙️ Permissions
+
+| Permission | Purpose |
+| :--- | :--- |
+| `activeTab`, `scripting` | Inject `native-print.js` and `native-print.css` into the active Studocu tab |
+| `cookies` | Clear Studocu cookies when **Xóa cookie Studocu & tải lại** is clicked |
+| `storage` | Store extension state and preferences |
+| `webNavigation` | Enumerate tab frames to locate embedded Scribd viewers |
+| `*.studocu.com`, `*.studocu.vn`, `*.scribd.com` | Restrict extension execution strictly to supported document domains |
+
+---
+
+## 🛡️ Security & Privacy
+
+- All DOM processing, cookie clearing, and PDF rendering happen **100% locally** inside your browser.
+- Zero external API calls, zero tracking scripts, and zero user data collection.
+- Intended strictly for personal study and offline archival; please respect document authors' copyrights and platform terms of service.
+
+---
+
+## 📋 Changelog
+
+### `v2.1.0`
+- Rebranded UI to **Phạm Đức Hiếu イケメン** with author credit footer.
+- Added full **Scribd** support (iframe viewer detection, lazy hydration, dynamic `@page` sizing).
+- Fixed `Could not establish connection` error after clearing Studocu cookies via automatic tab-reload reconnection.
+
+### `v2.0.0`
+- Rewrote core architecture to use native browser printing (`Manifest V3`) instead of DOM unblurring.
+- Added 4-level scroll speed selector, page restore, and cookie cleanup.
+
+---
 
 ## 🔗 Author & Links
 
 | Info | Details |
 | :--- | :--- |
-| **Author** | Phạm Đức Hiếu (pdhieuuu) |
+| **Author** | Phạm Đức Hiếu (`pdhieuuu`) |
 | **Website** | [phamduchieu.site](https://phamduchieu.site) |
-| **Repository** | [github.com/phamduchieu3112/](https://github.com/phamduchieu3112/) |
+| **Repository** | [github.com/phamduchieu3112/studocu_downloader](https://github.com/phamduchieu3112/studocu_downloader) |
 | **Email** | [phamduchieu.robotics@gmail.com](mailto:phamduchieu.robotics@gmail.com) |
 | **Discord** | `pdhieuuu` |
+
+&lt;div align=&quot;center&quot;&gt;
+
+[](https://phamduchieu.site)
+[](mailto:phamduchieu.robotics@gmail.com)
+[](https://discord.com)
+
+&lt;/div&gt;

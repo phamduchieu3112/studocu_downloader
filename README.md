@@ -1,5 +1,3 @@
-&lt;div align=&quot;center&quot;&gt;
-
 # 📄 Studocu + Scribd Helper
 
 **Phạm Đức Hiếu イケメン**
@@ -11,8 +9,6 @@
 
 
 > Chrome Extension (Manifest V3) to export **Studocu** and **Scribd** documents to clean, selectable PDFs using the browser's native print engine — zero external servers, zero watermarks.
-
-&lt;/div&gt;
 
 ---
 
@@ -131,10 +127,6 @@ studocu_downloader/
 | **Email** | [phamduchieu.robotics@gmail.com](mailto:phamduchieu.robotics@gmail.com) |
 | **Discord** | `pdhieuuu` |
 
-&lt;div align=&quot;center&quot;&gt;
-
 [](https://phamduchieu.site)
 [](mailto:phamduchieu.robotics@gmail.com)
 [](https://discord.com)
-
-&lt;/div&gt;
